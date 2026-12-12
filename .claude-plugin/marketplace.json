@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
-  "name": "ppt-master-3d",
+  "name": "ppt-master-advanced",
   "owner": {
     "name": "jwmvw5tmk2-oss"
   },
@@ -10,7 +10,7 @@
   },
   "plugins": [
     {
-      "name": "ppt-master-3d",
+      "name": "ppt-master-advanced",
       "source": "./skills",
       "description": "PPT Master with a native 3D add-on (.glb models, 3D-look shapes). Fork of hugohe3/ppt-master.",
       "license": "MIT",
