@@ -35,6 +35,8 @@ Maintainer-only inventory for adding, moving, or removing workflow documents. Ru
 | `live-preview` | Editor stage | [`stages/live-preview.md`](./stages/live-preview.md) | Generate preview / post-export |
 | `customize-animations` | Post-processing stage | [`stages/customize-animations.md`](./stages/customize-animations.md) | Generate conditional export |
 | `3d-addon` | Post-export step | [`../references/3d-addon.md`](../references/3d-addon.md) | Only when 3D is requested |
+| `rtl-fix` | Post-export step | [`../scripts/pptx_rtl_fix.py`](../scripts/pptx_rtl_fix.py) | Only for right-to-left decks |
+| `cinematic-3d` | Post-export step | [`../references/cinematic-3d.md`](../references/cinematic-3d.md) | Only when cinematic motion is requested |
 | `generate-audio` | Shared audio stage | [`stages/generate-audio.md`](./stages/generate-audio.md) | Generate / Edit Native |
 | `failure-recovery` | Governance | [`governance/failure-recovery.md`](./governance/failure-recovery.md) | All routes |
 
