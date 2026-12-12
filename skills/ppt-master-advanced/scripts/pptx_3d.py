@@ -373,6 +373,7 @@ def apply_spec(prs, spec: dict, base_dir: Path) -> int:
      "shapes3d": [{"slide": 1, "shape": "Title 1", "bevel": "circle",
                    "bevel_size": 8, "extrude": 20, "rotate": [20,320,0], "material": "plastic"}]}
     Paths are relative to the JSON file. A model may instead give "name","x","y","w","h" (inches).
+    "rules" applies one 3D look to every matching shape; see apply_rules().
     """
     n = 0
     for m in spec.get("models", []):
@@ -382,6 +383,7 @@ def apply_spec(prs, spec: dict, base_dir: Path) -> int:
                   m.get("x", 1.0), m.get("y", 1.0), m.get("w", 5.0), m.get("h", 5.0),
                   tuple(m.get("rot", (0, 0, 0))), poster, replace=m.get("replace"))
         n += 1
+    n += apply_rules(prs, spec.get("rules", []))
     for sh in spec.get("shapes3d", []):
         slide = prs.slides[int(sh["slide"]) - 1]
         shp = next((x for x in slide.shapes if x.name == sh["shape"]), None)
@@ -390,6 +392,85 @@ def apply_spec(prs, spec: dict, base_dir: Path) -> int:
         shape3d(shp, sh.get("bevel"), sh.get("bevel_size", 6.0), sh.get("extrude", 0.0),
                 tuple(sh["rotate"]) if sh.get("rotate") else None, sh.get("material", "plastic"))
         n += 1
+    return n
+
+
+def _iter_shapes(shapes):
+    for shp in shapes:
+        yield shp
+        if shp.shape_type == 6:  # group
+            yield from _iter_shapes(shp.shapes)
+
+
+def _geom(shp):
+    el = shp._element
+    g = el.find(f".//{{{A_NS}}}prstGeom")
+    if g is not None:
+        return g.get("prst")
+    if el.find(f".//{{{A_NS}}}custGeom") is not None:
+        return "custom"
+    return None
+
+
+def _rule_match(shp, rule) -> bool:
+    import fnmatch
+    if rule.get("name") and not fnmatch.fnmatch(shp.name, rule["name"]):
+        return False
+    if shp.shape_type == 6 or getattr(shp._element, "spPr", None) is None:
+        return False
+    is_pic = shp.shape_type == 13
+    if rule.get("picture"):
+        if not is_pic:
+            return False
+    else:
+        if is_pic:
+            return False
+        if not rule.get("with_text") and shp.has_text_frame and shp.text_frame.text.strip():
+            return False
+        prst = rule.get("prst")
+        if prst:
+            if _geom(shp) not in ([prst] if isinstance(prst, str) else prst):
+                return False
+    longest = max(shp.width or 0, shp.height or 0) / 12700
+    if rule.get("min_size") and longest < rule["min_size"]:
+        return False
+    if rule.get("max_size") and longest > rule["max_size"]:
+        return False
+    return True
+
+
+def apply_rules(prs, rules) -> int:
+    """Give one 3D look to every shape matching a rule, inside groups too.
+
+    Rule keys: "slides" ("*" or a list of 1-based numbers), "group" (only inside
+    the group with this name), "prst" (preset name or list; "custom" = freeform),
+    "picture" (true = pictures only), "name" (glob on the shape name),
+    "with_text" (also shapes holding text), "min_size"/"max_size" (points, on the
+    longer side), and the look: "bevel", "bevel_size", "bevel_rel" (cap the
+    bevel at this share of the shorter side), "extrude", "rotate", "material".
+    """
+    n = 0
+    for rule in rules:
+        sel = rule.get("slides", "*")
+        nums = range(1, len(prs.slides) + 1) if sel == "*" else [int(v) for v in sel]
+        for no in nums:
+            slide = prs.slides[no - 1]
+            pool = _iter_shapes(slide.shapes)
+            if rule.get("group"):
+                grp = next((g for g in _iter_shapes(slide.shapes)
+                            if g.shape_type == 6 and g.name == rule["group"]), None)
+                pool = _iter_shapes(grp.shapes) if grp is not None else iter(())
+            for shp in list(pool):
+                if not _rule_match(shp, rule):
+                    continue
+                bev = float(rule.get("bevel_size", 6.0))
+                if rule.get("bevel_rel"):
+                    short = min(shp.width or 0, shp.height or 0) / 12700
+                    bev = round(min(bev, short * float(rule["bevel_rel"])), 2)
+                shape3d(shp, rule.get("bevel"), bev, float(rule.get("extrude", 0.0)),
+                        tuple(rule["rotate"]) if rule.get("rotate") else None,
+                        rule.get("material", "plastic"))
+                n += 1
     return n
 
 
