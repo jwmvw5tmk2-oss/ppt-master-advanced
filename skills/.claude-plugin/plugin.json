@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "ppt-master-3d",
+  "description": "PPT Master with a native 3D add-on (.glb models, 3D-look shapes). Fork of hugohe3/ppt-master.",
+  "author": {
+    "name": "ppt-master-3d maintainers"
+  },
+  "homepage": "https://github.com/jwmvw5tmk2-oss/ppt-master-3d",
+  "repository": "https://github.com/jwmvw5tmk2-oss/ppt-master-3d",
+  "license": "MIT",
+  "keywords": [
+    "pptx",
+    "presentation",
+    "powerpoint",
+    "svg",
+    "drawingml",
+    "ai",
+    "skill",
+    "office",
+    "document-conversion"
+  ],
+  "skills": [
+    "./ppt-master"
+  ],
+  "upstream": "https://github.com/hugohe3/ppt-master"
+}
