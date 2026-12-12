@@ -431,6 +431,11 @@ def _rule_match(shp, rule) -> bool:
         if prst:
             if _geom(shp) not in ([prst] if isinstance(prst, str) else prst):
                 return False
+    if rule.get("aspect"):
+        lo, hi = rule["aspect"]
+        ratio = (shp.width or 0) / max(shp.height or 0, 1)
+        if not lo <= ratio <= hi:
+            return False
     longest = max(shp.width or 0, shp.height or 0) / 12700
     if rule.get("min_size") and longest < rule["min_size"]:
         return False
@@ -446,7 +451,7 @@ def apply_rules(prs, rules) -> int:
     the group with this name), "prst" (preset name or list; "custom" = freeform),
     "picture" (true = pictures only), "name" (glob on the shape name),
     "with_text" (also shapes holding text), "min_size"/"max_size" (points, on the
-    longer side), and the look: "bevel", "bevel_size", "bevel_rel" (cap the
+    longer side), "aspect" ([low, high] width/height, e.g. [0.95, 1.05] = square), and the look: "bevel", "bevel_size", "bevel_rel" (cap the
     bevel at this share of the shorter side), "extrude", "rotate", "material".
     """
     n = 0

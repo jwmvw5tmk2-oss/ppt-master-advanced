@@ -82,7 +82,7 @@ depth without naming each shape:
 Keys: `slides` (`"*"` or numbers), `group` (only inside that group name),
 `prst` (preset or list; `"custom"` = freeform), `picture` (pictures only),
 `name` (glob), `with_text` (include shapes holding text, off by default),
-`min_size` / `max_size` (points, longer side), and the look keys of
+`min_size` / `max_size` (points, longer side), `aspect` (`[low, high]` width/height), and the look keys of
 `shapes3d`. `bevel_rel` caps the bevel at that share of the shorter side, so
 small and large shapes of one rule keep the same proportion. Rules run before
 `shapes3d`.
@@ -126,3 +126,7 @@ Paths in the JSON are relative to the JSON file. A model without `replace`
 takes `name`, `x`, `y`, `w`, `h` (inches). Models on adjacent slides sharing a
 `!!` name pass the existing Morph pair check (one object of the same type per
 slide); give the second slide a Morph-by-object transition as usual.
+
+
+For camera moves, 3D tilt and model keyframes between slides see
+[`cinematic-3d.md`](./cinematic-3d.md).
