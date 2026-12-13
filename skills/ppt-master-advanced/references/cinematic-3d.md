@@ -65,7 +65,7 @@ check; the poster is what previews show):
 | `hold` (per key) | Seconds a keyframe stays before it advances (default 0) |
 
 State keys: `camera {zoom, pan}`, `tilt [x, y, z]`, `parallax [dx, dy]`,
-`items {name: {move, scale, tilt, rot}}`, `hide [names]`,
+`items {name: {move, scale, tilt, rot}}`, `hide [names]`, `only [names]` (keep just these; a clean first frame for a cover),
 `models {name: {rot | turn, scale, move}}`, `preset`. Distances are pixels of
 a 1280-wide slide. `rot` is absolute, `turn` is added to the model's rotation
 on the real slide.
