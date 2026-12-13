@@ -45,6 +45,10 @@ State keys:
                                              move little, front layers the full way
     items    {name: {"move", "scale", "tilt", "rot"}}   one top-level object
     hide     [names]                         absent at the start, fades in
+    only     [names]                         keep just these objects (and the slide
+                                             background); every other object is absent at
+                                             the start and fades in. Gives a clean title
+                                             card as the first frame of a cover.
     models   {name: {"rot", "scale", "move"}}   3D models (rot is absolute)
     preset   one of the names printed by `presets`; other keys override it
 Names are Selection Pane names ("title", "!!sun"). A leading "!!" may be left out.
@@ -317,6 +321,12 @@ def apply_state(slide_el, state, slide_w, slide_h):
     emu = slide_w / 1280.0
     its = items_of(slide_el)
     log = []
+    if st.get("only"):
+        keep = st["only"]
+        for it in [i for i in its if not any(i.matches(n) for n in keep)]:
+            it.el.getparent().remove(it.el)
+            its.remove(it)
+        log.append(f"only {', '.join(keep)}")
     for name in st.get("hide", []):
         for it in [i for i in its if i.matches(name)]:
             it.el.getparent().remove(it.el)
