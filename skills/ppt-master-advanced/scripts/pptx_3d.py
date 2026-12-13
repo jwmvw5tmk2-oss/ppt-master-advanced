@@ -418,6 +418,12 @@ def _rule_match(shp, rule) -> bool:
         return False
     if shp.shape_type == 6 or getattr(shp._element, "spPr", None) is None:
         return False
+    if rule.get("skip_group"):
+        skip = rule["skip_group"] if isinstance(rule["skip_group"], list) else [rule["skip_group"]]
+        for anc in shp._element.iterancestors(f"{{{P_NS}}}grpSp"):
+            nm = anc.find(f"{{{P_NS}}}nvGrpSpPr/{{{P_NS}}}cNvPr")
+            if nm is not None and any(fnmatch.fnmatch(nm.get("name", ""), k) for k in skip):
+                return False
     is_pic = shp.shape_type == 13
     if rule.get("picture"):
         if not is_pic:
@@ -450,7 +456,7 @@ def apply_rules(prs, rules) -> int:
     Rule keys: "slides" ("*" or a list of 1-based numbers), "group" (only inside
     the group with this name), "prst" (preset name or list; "custom" = freeform),
     "picture" (true = pictures only), "name" (glob on the shape name),
-    "with_text" (also shapes holding text), "min_size"/"max_size" (points, on the
+    "skip_group" (glob or list: leave shapes inside groups with these names alone, e.g. "brand" for the logo, which must stay flat), "with_text" (also shapes holding text), "min_size"/"max_size" (points, on the
     longer side), "aspect" ([low, high] width/height, e.g. [0.95, 1.05] = square), and the look: "bevel", "bevel_size", "bevel_rel" (cap the
     bevel at this share of the shorter side), "extrude", "rotate", "material".
     """
